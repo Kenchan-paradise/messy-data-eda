@@ -153,6 +153,13 @@ loadings = pd.DataFrame(
 )
 loadings.round(2)
 ```
+*output*
+|     | **PC1** | **PC2** | **PC3** |
+| --- | --- | --- | --- |
+| Self_efficacy | 0.57 | -0.69 | -0.44 |
+| Digital_activity | 0.56 | 0.72 | -0.41 |
+| Information_skills | 0.60 | -0.02 | 0.80 |
+
 - ``pca_full.components_`` is a table with one **row per component** and one **column per variable**. Row 0 holds the weights that define PC1.
 - ``.T`` **(transpose)** <ins>flips it so rows are variables and columns are components</ins>, which reads more naturally.
 - ``columns=[f'PC{i + 1}' ...]`` is a list comprehension producing ``['PC1', 'PC2', 'PC3']``.
@@ -235,9 +242,10 @@ as[1].plot(ks, sil, marker='o'); ax[1].set_title('Silhouette score')
 plt.savefit('choose_k.png')
 plt.show()
 ```
-- This draws two side-by-side plots, one for each measure against K, and saves the figure image.
-
+*output*
 ![Inertia and Silhouette plots](choose_k.png)
+
+- This draws two side-by-side plots, one for each measure against K, and saves the figure image.
 
 #### How to read the two plots
 - **Inertia (left)**: inertia always falls, and analysis can be made when the fall staps steeply, which is called "elbow". with survey-type data the curve is often smooth with no obvious bend.
@@ -249,6 +257,53 @@ kmeans = Kmeans(cNclusters=K, random_state=42, n_init=10)
 cluster_df['cluster'] = kmeans.fit_predict(X_scaled)
 cluster_df['cluster'].value_counts().sort_index()
 ```
+*output*
+| cluster |      |
+| --- | --- |
+| 0 | 735|
+| 1 | 1035 |
+| 2 | 880|
+| Name: count, dtype: int64|
+
+
 - ``K = 3`` is your decision from the plots. Treat the value as a starting point and try 3 and 4.
 - ``fit_predict(X_scaled)`` gives each teacher a lable (0, 1 or 2). Assigning it to a new column ``cluster``in ``cluster_df`` works because ``cluster_df``and ``X_scaled`` have the same teachers in the same order.
 - ``value_counts().sort_index()`` counts how many teachers are in each cluster. Check that no cluster is tiny. A very small one may be a handful of unusal teachers rather than a real profile.
+
+```
+fig, ax = plt.subplots(figsize=(9, 7))
+
+colors = ['#1f77b4', '#ff7f0e', '#2ca02c']
+for c in range(K):
+    mask = cluster_df['cluster'].values == c
+    ax.scatter(X_pca[mask, 0], X_pca[mask, 1],
+               s=12, alpha=0.4, color=colors[c], label=f'Cluster {c} (n={mask.sum()})')
+
+# Cluster centres, projected into the same 2D space
+centers_pca = pca2.transform(kmeans.cluster_centers_)
+ax.scatter(centers_pca[:, 0], centers_pca[:, 1],
+           c='black', marker='X', s=200, edgecolor='white', label='Centres')
+
+ax.set_xlabel(f'PC1: general ICT level ({pca2.explained_variance_ratio_[0]:.1%})')
+ax.set_ylabel(f'PC2: activity vs. self-efficacy ({pca2.explained_variance_ratio_[1]:.1%})')
+ax.set_title('Teacher profiles (K-means) on PCA projection')
+ax.axhline(0, color='grey', lw=0.5); ax.axvline(0, color='grey', lw=0.5)
+ax.legend()
+plt.savefig('clusters_pca.png', dpi=150)
+plt.show()
+```
+*output*
+![K-means clusters on PCA projection](clusters_pca.png)
+
+**6-point checklist**
+1. Separation or overlap?
+
+2. Where o the centres (X) sit?
+
+3. Shape of the boundaries.
+
+4. Size and spread.
+
+5. Outliears.
+
+6. Validate the story by coloring with the original variables. 
