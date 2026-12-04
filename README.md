@@ -295,8 +295,15 @@ plt.show()
 *output*
 ![K-means clusters on PCA projection](clusters_pca.png)
 
+```
+print(f"Silhouette: {silhouette_score(X_scaled, kmeans.labels_):.2f}")
+```
+*output*
+Silhouette: 0.29
+
 **6-point checklist**
 1. Separation or overlap?
+There is one continuous cloud cut into slices, not three blobs.
 
 2. Where o the centres (X) sit?
 
