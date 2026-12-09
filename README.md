@@ -303,19 +303,19 @@ Silhouette: 0.29
 
 **6-point checklist**
 1. Separation or overlap?<br />
-There is one continuous cloud cut into slices, not three blobs. Silhouette is **0.29** (per cluster: 0.25, 0.34, 0.27). Only 0.8% of teachers have a negative silhouette.
+There is one continuous cloud cut into slices, not three blobs. Silhouette is 0.29 (per cluster: 0.25, 0.34, 0.27). Only 0.8% of teachers have a negative silhouette.
 
 2. Where do the centres (X) sit?<br />
 Cluster 0 is at about (-0.15, -0.8), Cluster 1 at (+1.25, +0.15) and Cluster 2 (-1.35, +0.5), which means the centres are spread along both axes.
 
-3. Shape of the boundaries.
+3. Shape of the boundaries.<br />
 A near-vertical cut at PC1 ≈ 0 separates Cluster 2 from the others. A sloping cut sloping cut separates Cluster 0 from Cluster 1 and 2. These are straight K-means boundaries. Where a cut passes through dense dots, the line is an artefact of the algorithm.
 
-4. Size and spread.
+4. Size and spread.<br />
 735, 1,035 and 880 teachers in proportion of 27.7%, 39.1% and 33.2% are **well-balanced**. 
 
-5. Outliears.
+5. Outliears.<br />
 A few isolated points sit far left (PC1 < -4) and far top. As the amount of sample in comparison to outliers, no centre is significantly pulled toward them.
 
-6. Validate the story by coloring with the original variables. 
+6. Validate the story by coloring with the original variables. <br />
 ``Self-efficacy`` and ``Information_skills`` get brighter toward the right. ``Digital_activity`` shows a weaker pattern. ``Self_efficacy`` is brightest in the lower half, and low ``Digital_activity`` is more common near the bottom. This matches the loadings, so the axis labels are valid.
