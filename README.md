@@ -166,11 +166,13 @@ loadings.round(2)
 - ``index=ICT_FEATURES`` labels each row with the variable it belongs to.
 
 How to read the table...<br />
-PC 1 = (weight) * scaled ``Self_efficacy`` + (weight) * scaled ``Digital_activity`` + (weight) * scaled ``Information_skills``
+PC 1 (2) = (weight) * scaled ``Self_efficacy`` + (weight) * scaled ``Digital_activity`` + (weight) * scaled ``Information_skills``
 - **Same sign on all variables** => the component is a "general level" axis: high scores on all of the mgo together.
 - **Mixed signs** => the component is a contrast: people high on some variables and low on others.
 - **Larger absolute value** => that variable matters more for that component. 
 - **The overall sign is arbitrary.** PCA could flip every sign in a column and describe the same axis. Interpret the relative pattern, never the sign alone. (Hypothetical example: Loadings of +0.6, +0.6, -0.5 mean the component contrasts the first two variables against the thrid.)
+- **PC1 is an absolute level**. All weights are positive, so the composite rises when all the three variables rise.
+- **PC2 is a relative balance**　The weights have opposite signs, so it requires a different interpretation. Moving towards positive means teachers are more engaged in digital actively and feel less confident about their digital skills, while the move towards negative indicates teachers' feeling more confident even though they spend less time on digital activity.
 
 Terminologies:<br />
 - **Linear combination (weighted sum)**: the general mathematical name. PC1 is a linear combination (weighted sum) of the scaled variables. For example, a linear combination can be represented like this... <br />
