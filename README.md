@@ -172,7 +172,7 @@ PC 1 (2) = (weight) * scaled ``Self_efficacy`` + (weight) * scaled ``Digital_act
 - **Larger absolute value** => that variable matters more for that component. 
 - **The overall sign is arbitrary.** PCA could flip every sign in a column and describe the same axis. Interpret the relative pattern, never the sign alone. (Hypothetical example: Loadings of +0.6, +0.6, -0.5 mean the component contrasts the first two variables against the thrid.)
 - **PC1 is an absolute level**. All weights are positive, so the composite rises when all the three variables rise.
-- **PC2 is a relative balance**　The weights have opposite signs, so it requires a different interpretation. Moving towards positive means teachers are more engaged in digital actively and feel less confident about their digital skills, while the move towards negative indicates teachers' feeling more confident even though they spend less time on digital activity.
+- **PC2 is a relative balance**　The weights have opposite signs, so it requires a different interpretation. PC2 does not say whether a teacher is high or low, but which of the two variables is ahead of the other. Positie PC2 means digital activity is higher than self-efficacy would predict. Negative PC2 means self-efficacy is higher than digita lactivity would predict.
 
 Terminologies:<br />
 - **Linear combination (weighted sum)**: the general mathematical name. PC1 is a linear combination (weighted sum) of the scaled variables. For example, a linear combination can be represented like this... <br />
@@ -302,6 +302,20 @@ print(f"Silhouette: {silhouette_score(X_scaled, kmeans.labels_):.2f}")
 ```
 *output*
 Silhouette: 0.29
+
+```
+fig, axes = plt.subplots(1, 3, figsize=(16, 4.5))
+for ax, feat in zip(axes, ICT_FEATURES):
+    sc = ax.scatter(X_pca[:, 0], X_pca[:, 1], c=cluster_df[feat], cmap='viridis', s=8, alpha=0.6)
+    ax.set_title(f'Cloured by {feat}')
+    ax.set_xlabel('PC1'); ax.set_ylabel('PC2')
+    plt.colorbar(sc, ax=ax)
+plt.tight_layout()
+plt.savefig('pca_by_feature.png', dpi=150)
+plt.show()
+```
+*output*
+![Plot coloring by the value of each variable](pca_by_feature.png)
 
 **6-point checklist**
 1. Separation or overlap?<br />
