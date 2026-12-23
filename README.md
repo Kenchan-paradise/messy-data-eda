@@ -1,6 +1,32 @@
 # messy-data-eda
 Practice real-world data cleaning on a genuinely messy dataset, then use k-means and PCA to explore it.
 
+## Summary
+
+**Question.** Do Finnish teachers fall into distinct profiles when their confidence in their digital skills, their use of digital tools and their tested information skills are looked at together?
+
+**Method.** I turned hidden blanks into real missing values, removed duplicate rows, and kept only the teachers with an answer for all three variables. I then standardised those variables, used PCA to see how they relate, and grouped the teachers with K-means (K = 3).
+
+**Main findings**
+
+| Finding | Evidence | Where in [`notebook.ipynb`](notebook.ipynb) |
+| --- | --- | --- |
+| Nearly half of the self-efficacy answers are missing, although `isnull()` reports none. | 2,314 of 4,988 rows (46.4%) are blank | "Messiness" |
+| The gaps are not spread evenly. Teachers with both survey items blank are older and score lower on the skills test. | Mean age 47.13 vs. 45.17, mean skills score 1.16 vs. 1.30 | "Are the rows with missing values different from the rest?" |
+| Two components keep most of the variation. The first is a general digital level, and the second contrasts activity with self-efficacy. | 57.9% + 22.6% = 80.5% of the variance | "PCA", parts a to c |
+| Confidence and tested skill do not always match. Clusters 0 and 2 have similar activity and skills scores but very different self-efficacy. | See the table below | Cluster means, after the PCA cluster plot |
+| The profiles are slices of a continuum, not separate types. | Silhouette score 0.29 for K = 3 (K = 2 scores higher, at 0.35) | Silhouette checks at the end |
+
+| Cluster | Teachers | Self-efficacy (0 to 1) | Digital activity (0 to 1) | Information skills (0 to about 2) |
+| --- | --- | --- | --- | --- |
+| 0: confident, lower tested skills | 735 | 0.84 | 0.43 | 1.19 |
+| 1: confident, most active, highest tested skills | 1,035 | 0.83 | 0.56 | 1.53 |
+| 2: low confidence, lower tested skills | 880 | 0.16 | 0.43 | 1.11 |
+
+**Limits.** The clusters describe the 2,650 of 4,959 teachers (after removing duplicates) who answered everything needed. Because the teachers left out differ from the rest, the profiles may not hold for all teachers in the survey.
+
+The sections below explain each step. The snippets are excerpts, so run [`notebook.ipynb`](notebook.ipynb) for the complete code.
+
 ## Source
 **University of Turku, collected 2017–2019 (Zenodo record "Information skills of Finnish basic education teachers")**. Kaggle copy: thedevastator/finnish-basic-education-teacher-ict-skills-and-u.
 
@@ -29,10 +55,10 @@ where...
 - "µ" is the mean of independent features
 - "σ" is the standard deviation of independent features
 
-In this research, the standardised data of ``Self_efficacy`` is substracted by the standardised data of ``Information_skills``, which reveals the ``Conficence_gap`` to suggests if teachers over- or underestimate their digital skills.
+In this research, the standardised data of ``Self_efficacy`` is substracted by the standardised data of ``Information_skills``, which reveals the ``Confidence_gap`` to suggests if teachers over- or underestimate their digital skills.
 
 ```
-df['Confidence_gap'] = z(df['Self-efficacy]) - z(df[Information_skills])
+df['Confidence_gap'] = z(df['Self_efficacy']) - z(df['Information_skills'])
 ```
 
 The result reads as follows:
@@ -92,7 +118,7 @@ df.groupby('In_clustering')[['Age', 'Information_skills', 'Digital_activity']].m
 - This compares the average of each variable for kept vs. left-out teachers. It uses only variables that are filled in for almost everyone, so the comparison is fair.
 
 #### Scale
-**Why scaling matters here?**: PCA looks for dicrections of maximum variance. ``Informaiton_skills`` runs about 0-2 while the other two run 0-1, so unscaled it would have the largest variance and dominate PC1 simply because of its units. This step gives every variable the same weight to begin with.<br />
+**Why scaling matters here?**: PCA looks for dicrections of maximum variance. ``Information_skills`` runs about 0-2 while the other two run 0-1, so unscaled it would have the largest variance and dominate PC1 simply because of its units. This step gives every variable the same weight to begin with.<br />
 
 **Whythere's not train/test split?**: Unlike the machine learning using the dataset of Titanic passengers, there's nothing to predict. It instead explore the structure of the data, so fitting on all of it is correct.<br />
 
@@ -116,7 +142,7 @@ pca_full = PCA().fit(X_scaled)
 ```
 print(pca_full.explained_variance_ratio_.round(3))
 ```
-- ``explaned_variance_ratio_`` is an array of 3 numbers, one per component, in dscending order, adding up to 1.
+- ``explained_variance_ratio_`` is an array of 3 numbers, one per component, in dscending order, adding up to 1.
 - Each number is <ins>**the share of total variation**</ins> that component holds. For example, ``0.60`` would mean PC1 holds **60%**.<br />
 
 $$
@@ -126,16 +152,16 @@ $$
 - Because the data are standardised, each variable contributes variance 1, so the total is 3. A ratio of 0.60 means that component holds **0.60 * 3 = 1.8** units of it.
 
 ```
-plt.plot(range(1, len(ICA_feature) + 1), np.cumsum(pca_full.explaned_variance_ratio_), marker='o')
+plt.plot(range(1, len(ICT_FEATURES) + 1), np.cumsum(pca_full.explained_variance_ratio_), marker='o')
 ```
 - **x values:**``len(ICT_FEATURES)`` is 3, so ``range(1, 4)`` gives x positions 1, 2, 3.
 - **y values:**``np.cumsum`` turns ``[a, b, c]`` into ``[a, a+b, a+b+c]``. The y value at x=2 is therefore the share captured by the first two components together, and at x=3 it's 1.0. (The last value is always 1.0.)
 - ``marker='o'`` draws a dot at each point, so three distinct values can be seen rather than a continuous line.
-- For example, ``np.cumsum([2, 5, 3])`` gives ``[2, 7, 10]``. ``pca_full.explained_variance_ratio_`` is the share of total variation each component holds, which shows ``[0.55, 0.30, 0.15]``. Therefore, ``np.cumsum([0.55, 0.30, 0.15])`` gives ``[0.55, 0.85, 1.00]``.
+- For example, ``np.cumsum([2, 5, 3])`` gives ``[2, 7, 10]``. ``pca_full.explained_variance_ratio_`` is the share of total variation each component holds, which shows ``[0.579, 0.226, 0.195]``. Therefore, ``np.cumsum([0.579, 0.226, 0.195])`` gives ``[0.579, 0.805, 1.000]``.
 
 ```
-plt.xlable('Number of components')
-plt.ylable('Cumulative explained variance')
+plt.xlabel('Number of components')
+plt.ylabel('Cumulative explained variance')
 plt.savefig('pca_variance.png')
 plt.show()
 ```
@@ -222,26 +248,24 @@ ks = range(2, 9)
 
 ```
 for k in ks:
-    km = Kmeans(n_clusters=k, random_state=42, n_init=10)
+    km = KMeans(n_clusters=k, random_state=42, n_init=10)
     labels = km.fit_predict(X_scaled)
+    inertia.append(km.inertia_)
+    sil.append(silhouette_score(X_scaled, labels))
 ```
 - ``n_clusters=k`` is how manygroups to find.
 - ``random_state=42`` fixes the randomness of the starting centres so the results are the same every run.
 - ``n_init=10`` runs the whole algorithm 10 times from different random starts and keeps the best run. This guards against a poor starting position.
 - ``fit_predict`` finds the clusters and returns an array of labels (one per teacher, in the same row order as X_scaled). 
 
-```
-inertia.append(km.inertia_)
-sil.append(silhouette_score(X_scaled, labels))
-```
 - **Inertia**: the total squared distance from every teacher to their own cluster's centre. <ins>Smaller means tighter clusters.</ins> It always drops as K grows (with K = number of teachers, it would be 0), so a low inertia alone doesn't mean a good K.
 - **Silhouette score**: for each teacher, it compares <ins>the average distance to their own cluster **"a"**</ins> with <ins>the average distance to the *nearest other* cluster **"b"**</ins>, as (b - a) / max(a,b). Then it averages over everyone. It ranges from -1 to 1: near 1 means teachers sit clearly inside their cluster, near 0 means they sit on the boarder between clusters, an negative means they're probably in the wrong one.
 
 ```
 fig, ax = plt.subplots(1, 2, figsize=(11, 4))
 ax[0].plot(ks, inertia, marker='o'); ax[0].set_title('Inertia')
-as[1].plot(ks, sil, marker='o'); ax[1].set_title('Silhouette score')
-plt.savefit('choose_k.png')
+ax[1].plot(ks, sil, marker='o'); ax[1].set_title('Silhouette score')
+plt.savefig('choose_k.png')
 plt.show()
 ```
 *output*
@@ -255,7 +279,7 @@ plt.show()
 
 ```
 K = 3
-kmeans = Kmeans(cNclusters=K, random_state=42, n_init=10)
+kmeans = KMeans(n_clusters=K, random_state=42, n_init=10)
 cluster_df['cluster'] = kmeans.fit_predict(X_scaled)
 cluster_df['cluster'].value_counts().sort_index()
 ```
@@ -307,7 +331,7 @@ Silhouette: 0.29
 fig, axes = plt.subplots(1, 3, figsize=(16, 4.5))
 for ax, feat in zip(axes, ICT_FEATURES):
     sc = ax.scatter(X_pca[:, 0], X_pca[:, 1], c=cluster_df[feat], cmap='viridis', s=8, alpha=0.6)
-    ax.set_title(f'Cloured by {feat}')
+    ax.set_title(f'Coloured by {feat}')
     ax.set_xlabel('PC1'); ax.set_ylabel('PC2')
     plt.colorbar(sc, ax=ax)
 plt.tight_layout()
